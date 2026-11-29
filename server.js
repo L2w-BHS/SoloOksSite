@@ -418,16 +418,28 @@ app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
  const productType=String(req.body?.productType||"");
  const originalAmount=PROMO_PRODUCT_PRICES[productType];
  const saleAmount=Number(req.body?.saleAmount);
+ const mode=String(req.body?.mode||"auto");
  if(!originalAmount)return res.status(400).json({error:"Выберите одну из двух печатных книг."});
  if(!Number.isInteger(saleAmount)||saleAmount<1||saleAmount>=originalAmount)return res.status(400).json({error:`Цена по промокоду должна быть от 1 до ${originalAmount-1} ₽.`});
+ if(!["auto","manual"].includes(mode))return res.status(400).json({error:"Выберите способ создания промокода."});
  let code;
- for(let attempt=0;attempt<5;attempt++){
-  code="SOLO-"+crypto.randomBytes(4).toString("hex").toUpperCase();
-  try{
-   db.prepare("INSERT INTO promo_codes(code,product_type,original_amount,sale_amount,discount_amount,status,created_at) VALUES(?,?,?,?,?,'active',?)")
-    .run(code,productType,originalAmount,saleAmount,originalAmount-saleAmount,new Date().toISOString());
-   break;
-  }catch(error){if(attempt===4)throw error;}
+ if(mode==="manual"){
+  code=normalizePromoCode(req.body?.code);
+  if(!/^[A-Z0-9_-]{3,32}$/.test(code))return res.status(400).json({error:"Ручной промокод должен содержать от 3 до 32 символов: латинские буквы, цифры, дефис или подчёркивание."});
+  if(db.prepare("SELECT 1 FROM promo_codes WHERE code=?").get(code))return res.status(409).json({error:"Такой промокод уже существует. Придумайте другой."});
+ }else{
+  for(let attempt=0;attempt<10;attempt++){
+   const candidate="SOLO-"+crypto.randomBytes(4).toString("hex").toUpperCase();
+   if(!db.prepare("SELECT 1 FROM promo_codes WHERE code=?").get(candidate)){code=candidate;break;}
+  }
+  if(!code)return res.status(500).json({error:"Не удалось сгенерировать уникальный промокод. Попробуйте ещё раз."});
+ }
+ try{
+  db.prepare("INSERT INTO promo_codes(code,product_type,original_amount,sale_amount,discount_amount,status,created_at) VALUES(?,?,?,?,?,'active',?)")
+   .run(code,productType,originalAmount,saleAmount,originalAmount-saleAmount,new Date().toISOString());
+ }catch(error){
+  if(error.code==="SQLITE_CONSTRAINT_UNIQUE")return res.status(409).json({error:"Такой промокод уже существует. Придумайте другой."});
+  throw error;
  }
  res.status(201).json({code,productType,originalAmount,saleAmount,discountAmount:originalAmount-saleAmount});
 });
