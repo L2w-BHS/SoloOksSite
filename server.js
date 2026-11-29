@@ -38,7 +38,7 @@ const YOOKASSA_SECRET_KEY = process.env.YOOKASSA_SECRET_KEY;
 const SITE_URL = (process.env.SITE_URL || "https://solooksshop.ru")
     .replace(/\/+$/, "");
 
-const BOOK_AMOUNT = 1520;
+const BOOK_AMOUNT = 1200;
 const POSTCARD_AMOUNT = 175 ;
 const EBOOK_AMOUNT = 700 
 const AUDIO_AMOUNT = 700;
@@ -309,6 +309,18 @@ db.exec(`
     )
 `);
 
+db.exec(`
+CREATE TABLE IF NOT EXISTS promo_codes (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, product_type TEXT NOT NULL,
+ original_amount INTEGER NOT NULL, sale_amount INTEGER NOT NULL, discount_amount INTEGER NOT NULL,
+ status TEXT NOT NULL DEFAULT 'active', reserved_order_id TEXT, reserved_until TEXT, used_order_id TEXT, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+ order_id TEXT PRIMARY KEY, code TEXT NOT NULL, product_type TEXT NOT NULL, amount INTEGER NOT NULL,
+ expires_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'reserved', created_at TEXT NOT NULL
+);
+`);
+
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || "";
 const ADMIN_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -337,6 +349,45 @@ function requireAdmin(req, res, next) {
     if (!isAdmin(req)) return res.status(401).json({ error: "Требуется вход в админку." });
     next();
 }
+const PROMO_PRODUCT_PRICES = { book: BOOK_AMOUNT, step_queen: STEP_QUEEN_AMOUNT };
+function normalizePromoCode(value) { return String(value || "").trim().toUpperCase().replace(/\\s+/g, ""); }
+function getPromoForCheckout(code, productType) {
+    const normalized = normalizePromoCode(code);
+    if (!normalized) return null;
+    const promo = db.prepare("SELECT * FROM promo_codes WHERE code=?").get(normalized);
+    if (!promo || promo.status !== "active") throw new Error("Промокод не найден, уже использован или временно недоступен.");
+    if (promo.product_type !== productType) throw new Error("Этот промокод предназначен для другой книги.");
+    if (promo.original_amount !== PROMO_PRODUCT_PRICES[productType]) throw new Error("Промокод больше не соответствует актуальной цене книги.");
+    return promo;
+}
+const reservePromoCode = db.transaction((code, productType, orderId, expiresAt) => {
+    const normalized = normalizePromoCode(code);
+    if (!normalized) return null;
+    const promo = getPromoForCheckout(normalized, productType);
+    const update = db.prepare("UPDATE promo_codes SET status='reserved',reserved_order_id=?,reserved_until=? WHERE code=? AND status='active'").run(orderId,expiresAt,normalized);
+    if (update.changes !== 1) throw new Error("Промокод уже забронировал другой покупатель.");
+    db.prepare("INSERT INTO promo_redemptions(order_id,code,product_type,amount,expires_at,status,created_at) VALUES(?,?,?,?,?,'reserved',?)")
+      .run(orderId,normalized,productType,promo.sale_amount,expiresAt,new Date().toISOString());
+    return promo;
+});
+function releasePromoReservation(orderId, status="released") {
+    const redemption=db.prepare("SELECT code FROM promo_redemptions WHERE order_id=? AND status='reserved'").get(orderId);
+    if(!redemption)return;
+    db.transaction(()=>{
+      db.prepare("UPDATE promo_codes SET status='active',reserved_order_id=NULL,reserved_until=NULL WHERE code=? AND status='reserved' AND reserved_order_id=?").run(redemption.code,orderId);
+      db.prepare("UPDATE promo_redemptions SET status=? WHERE order_id=? AND status='reserved'").run(status,orderId);
+    })();
+}
+function markPromoUsed(orderId) {
+    const redemption=db.prepare("SELECT code FROM promo_redemptions WHERE order_id=? AND status='reserved'").get(orderId);
+    if(!redemption)return true;
+    return db.transaction(()=>{
+      const changed=db.prepare("UPDATE promo_codes SET status='used',used_order_id=?,reserved_order_id=NULL,reserved_until=NULL WHERE code=? AND status='reserved' AND reserved_order_id=?").run(orderId,redemption.code,orderId);
+      if(changed.changes!==1)return false;
+      db.prepare("UPDATE promo_redemptions SET status='used' WHERE order_id=? AND status='reserved'").run(orderId);
+      return true;
+    })();
+}
 function slugify(value) {
     return String(value || "news").toLowerCase().trim()
         .replace(/ё/g, "e").replace(/[^a-zа-я0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "news";
@@ -362,6 +413,38 @@ app.post("/api/admin/logout", (req, res) => {
     res.json({ ok: true });
 });
 app.get("/api/admin/check", requireAdmin, (req, res) => res.json({ ok: true }));
+app.get("/api/admin/promo-codes", requireAdmin, (req,res)=>res.json(db.prepare("SELECT * FROM promo_codes ORDER BY id DESC").all()));
+app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
+ const productType=String(req.body?.productType||"");
+ const originalAmount=PROMO_PRODUCT_PRICES[productType];
+ const saleAmount=Number(req.body?.saleAmount);
+ if(!originalAmount)return res.status(400).json({error:"Выберите одну из двух печатных книг."});
+ if(!Number.isInteger(saleAmount)||saleAmount<1||saleAmount>=originalAmount)return res.status(400).json({error:`Цена по промокоду должна быть от 1 до ${originalAmount-1} ₽.`});
+ let code;
+ for(let attempt=0;attempt<5;attempt++){
+  code="SOLO-"+crypto.randomBytes(4).toString("hex").toUpperCase();
+  try{
+   db.prepare("INSERT INTO promo_codes(code,product_type,original_amount,sale_amount,discount_amount,status,created_at) VALUES(?,?,?,?,?,'active',?)")
+    .run(code,productType,originalAmount,saleAmount,originalAmount-saleAmount,new Date().toISOString());
+   break;
+  }catch(error){if(attempt===4)throw error;}
+ }
+ res.status(201).json({code,productType,originalAmount,saleAmount,discountAmount:originalAmount-saleAmount});
+});
+app.post("/api/admin/promo-codes/:id/disable",requireAdmin,(req,res)=>{
+ const result=db.prepare("UPDATE promo_codes SET status='disabled' WHERE id=? AND status='active'").run(Number(req.params.id));
+ if(!result.changes)return res.status(409).json({error:"Промокод уже использован, забронирован или отключён."});
+ res.json({ok:true});
+});
+app.get("/api/promo/validate",(req,res)=>{
+ try{
+  const productType=String(req.query.productType||"");
+  if(!PROMO_PRODUCT_PRICES[productType])return res.status(400).json({error:"Неизвестная книга."});
+  const promo=getPromoForCheckout(req.query.code,productType);
+  if(!promo)return res.json({valid:false,message:"Введите промокод."});
+  res.json({valid:true,originalAmount:promo.original_amount,amount:promo.sale_amount,discount:promo.discount_amount});
+ }catch(error){res.status(400).json({valid:false,error:error.message});}
+});
 app.get("/api/admin/news", requireAdmin, (req, res) => {
     res.json(db.prepare("SELECT * FROM news ORDER BY updated_at DESC, id DESC").all());
 });
@@ -916,6 +999,8 @@ function expireUnpaidOrders() {
           AND expires_at IS NOT NULL
           AND expires_at <= ?
     `).run(now);
+    const expiredPromos=db.prepare("SELECT order_id FROM promo_redemptions WHERE status='reserved' AND expires_at<=?").all(now);
+    for(const item of expiredPromos)releasePromoReservation(item.order_id,"expired");
 
     const total =
         books.changes +
@@ -979,20 +1064,22 @@ app.post("/api/create-order", async (req, res) => {
     }
 
     const now = new Date();
-
+    const orderId=crypto.randomUUID();
+    const expiresAt=new Date(now.getTime()+PAYMENT_TIME_MS).toISOString();
+    let promo=null;
+    try{promo=reservePromoCode(req.body?.promoCode,"book",orderId,expiresAt);}
+    catch(error){return res.status(400).json({message:error.message});}
     const order = {
-        orderId: crypto.randomUUID(),
+        orderId: orderId,
         fullName: fullName.trim(),
         phone: phone.trim(),
         city: city.trim(),
         deliveryMethod: deliveryMethod.trim(),
         social: typeof social === "string" ? social.trim() : "",
-        amount: BOOK_AMOUNT,
+        amount: promo ? promo.sale_amount : BOOK_AMOUNT,
         status: "pending",
         createdAt: now.toISOString(),
-        expiresAt: new Date(
-            now.getTime() + PAYMENT_TIME_MS
-        ).toISOString(),
+        expiresAt: expiresAt,
 
         offerAccepted: 1,
         personalDataConsent: 1,
@@ -1012,7 +1099,7 @@ app.post("/api/create-order", async (req, res) => {
             },
             body: JSON.stringify({
                 amount: {
-                    value: BOOK_AMOUNT.toFixed(2),
+                    value: order.amount.toFixed(2),
                     currency: "RUB"
                 },
                 capture: true,
@@ -1070,6 +1157,7 @@ app.post("/api/create-order", async (req, res) => {
             SET status = 'payment_error'
             WHERE order_id = ? AND status = 'pending'
         `).run(order.orderId);
+        releasePromoReservation(order.orderId,"payment_error");
 
         return res.status(502).json({
             message:
@@ -1144,9 +1232,13 @@ app.post("/api/postcard/create-payment", async (req, res) => {
     }
 
     const now = new Date();
-
+    const orderId=crypto.randomUUID();
+    const expiresAt=new Date(now.getTime()+PAYMENT_TIME_MS).toISOString();
+    let promo=null;
+    try{promo=reservePromoCode(req.body?.promoCode,"step_queen",orderId,expiresAt);}
+    catch(error){return res.status(400).json({message:error.message});}
     const order = {
-        orderId: crypto.randomUUID(),
+        orderId: orderId,
         phone: cleanPhone,
         postalAddress: cleanAddress,
         postcardNumber: Number(postcardNumber),
@@ -1308,12 +1400,10 @@ app.post("/api/step-queen/create-order", async (req, res) => {
         city: city.trim(),
         deliveryMethod: deliveryMethod.trim(),
         social: typeof social === "string" ? social.trim() : "",
-        amount: STEP_QUEEN_AMOUNT,
+        amount: promo ? promo.sale_amount : STEP_QUEEN_AMOUNT,
         status: "pending",
         createdAt: now.toISOString(),
-        expiresAt: new Date(
-            now.getTime() + PAYMENT_TIME_MS
-        ).toISOString(),
+        expiresAt: expiresAt,
 
         offerAccepted: 1,
         personalDataConsent: 1,
@@ -1333,7 +1423,7 @@ app.post("/api/step-queen/create-order", async (req, res) => {
             },
             body: JSON.stringify({
                 amount: {
-                    value: STEP_QUEEN_AMOUNT.toFixed(2),
+                    value: order.amount.toFixed(2),
                     currency: "RUB"
                 },
                 capture: true,
@@ -1391,6 +1481,7 @@ app.post("/api/step-queen/create-order", async (req, res) => {
             SET status = 'payment_error'
             WHERE order_id = ? AND status = 'pending'
         `).run(order.orderId);
+        releasePromoReservation(order.orderId,"payment_error");
 
         return res.status(502).json({
             message:
@@ -1614,6 +1705,8 @@ app.post("/api/yookassa-webhook", async (req, res) => {
             return res.sendStatus(200);
         }
 
+        const promoRedemption=db.prepare("SELECT status FROM promo_redemptions WHERE order_id=?").get(orderId);
+        if(promoRedemption&&promoRedemption.status!=="reserved")return res.sendStatus(200);
         // Обновляем только заказ с проверенным платежом.
         if (orderType === "postcard") {
             db.prepare(`
@@ -1645,6 +1738,10 @@ app.post("/api/yookassa-webhook", async (req, res) => {
             `).run(orderId, paymentId);
         }
 
+        if(!markPromoUsed(orderId)){
+            console.error("Не удалось подтвердить использование промокода:",orderId);
+            return res.sendStatus(200);
+        }
         console.log(
             `Оплата подтверждена (${orderType}):`,
             orderId
