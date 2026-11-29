@@ -71,6 +71,19 @@ body.news-admin-page{background:#fff7fa!important;color:#302631!important;font-f
             </button>
         </div>
 
+        <section class="admin-panel" style="margin:24px 0;padding:24px">
+            <div class="editor-section-heading"><span>04</span><div><h2>Промокоды</h2><p>Создавайте одноразовые скидочные коды для печатных книг.</p></div></div>
+            <form id="promo-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
+                <label>Книга<select id="promo-product" required><option value="book">Урал БЕЗ каблуков — 1200 ₽</option><option value="step_queen">Шаг королевы — 1200 ₽</option></select></label>
+                <label>Цена по промокоду, ₽<input id="promo-sale-amount" type="number" min="1" max="1199" step="1" placeholder="Например, 900" required></label>
+                <button class="news-button" type="submit">Создать промокод</button>
+            </form>
+            <p id="promo-form-message" class="form-message" aria-live="polite"></p>
+            <div id="promo-created" hidden style="margin:12px 0;padding:14px;background:#fff0f6;border-radius:12px"><strong>Новый промокод:</strong> <code id="promo-created-code"></code> <button id="promo-copy" class="news-button news-button-light" type="button">Копировать</button><span id="promo-created-details"></span></div>
+            <div class="list-heading" style="margin-top:24px"><h2>Созданные промокоды</h2><button id="promo-refresh" class="text-button" type="button">Обновить ↻</button></div>
+            <div id="admin-promo-list" class="admin-news-list"><p>Загрузка промокодов...</p></div>
+        </section>
+
         <div class="admin-columns">
 
             <!-- РЕДАКТОР -->
@@ -253,6 +266,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const resetButton = document.getElementById("reset-form");
     const refreshButton = document.getElementById("refresh-button");
     const newsList = document.getElementById("admin-news-list");
+    const promoForm = document.getElementById("promo-form");
+    const promoProduct = document.getElementById("promo-product");
+    const promoSaleAmount = document.getElementById("promo-sale-amount");
+    const promoFormMessage = document.getElementById("promo-form-message");
+    const promoList = document.getElementById("admin-promo-list");
+    const promoCreated = document.getElementById("promo-created");
+    const promoCreatedCode = document.getElementById("promo-created-code");
+    const promoCreatedDetails = document.getElementById("promo-created-details");
 
     let newsItems = [];
     let uploading = false;
@@ -296,6 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
         loginPanel.hidden = true;
         dashboard.hidden = false;
         loadNews();
+        loadPromos();
     }
 
     function showLogin() {
@@ -352,6 +374,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
         showLogin();
     });
+
+    async function loadPromos() {
+        promoList.textContent = "Загружаем промокоды...";
+        try {
+            const items = await api("/api/admin/promo-codes");
+            promoList.replaceChildren();
+            if (!items.length) { promoList.textContent = "Промокодов пока нет."; return; }
+            items.forEach(item => {
+                const card = document.createElement("article"); card.className = "admin-news-item";
+                const info = document.createElement("div"); info.className = "admin-news-info";
+                const title = document.createElement("h3"); title.textContent = item.code;
+                const product = item.product_type === "book" ? "Урал БЕЗ каблуков" : "Шаг королевы";
+                const details = document.createElement("p"); details.textContent = product + ": " + item.original_amount + " ₽ → " + item.sale_amount + " ₽ (скидка " + item.discount_amount + " ₽)";
+                const status = document.createElement("small"); status.textContent = item.status === "active" ? "Активен" : item.status === "reserved" ? "Зарезервирован" : item.status === "used" ? "Использован" : item.status === "disabled" ? "Отключён" : item.status;
+                info.append(title,details,status);
+                const actions = document.createElement("div"); actions.className = "item-actions";
+                const copy = document.createElement("button"); copy.type="button"; copy.className="news-button news-button-light"; copy.textContent="Копировать";
+                copy.addEventListener("click", async()=>{try{await navigator.clipboard.writeText(item.code);copy.textContent="Скопировано";}catch{alert(item.code);}});
+                actions.append(copy);
+                if(item.status==="active"){
+                    const disable=document.createElement("button");disable.type="button";disable.className="news-button news-button-light";disable.textContent="Отключить";
+                    disable.addEventListener("click",async()=>{if(!confirm("Отключить промокод "+item.code+"?"))return;try{await api("/api/admin/promo-codes/"+item.id+"/disable",{method:"POST"});await loadPromos();}catch(error){alert(error.message);}});
+                    actions.append(disable);
+                }
+                card.append(info,actions);promoList.append(card);
+            });
+        } catch(error) { promoList.textContent=error.message; }
+    }
+    promoForm.addEventListener("submit",async event=>{
+        event.preventDefault();promoFormMessage.textContent="Создаём промокод...";
+        const button=promoForm.querySelector('button[type="submit"]');button.disabled=true;
+        try{
+            const result=await api("/api/admin/promo-codes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productType:promoProduct.value,saleAmount:Number(promoSaleAmount.value)})});
+            promoCreated.hidden=false;promoCreatedCode.textContent=result.code;promoCreatedDetails.textContent=" — скидка "+result.discountAmount+" ₽, итог "+result.saleAmount+" ₽";
+            promoFormMessage.textContent="Промокод создан. Он действует для одной успешной оплаты.";await loadPromos();
+        }catch(error){promoFormMessage.textContent=error.message;}finally{button.disabled=false;}
+    });
+    document.getElementById("promo-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(promoCreatedCode.textContent);document.getElementById("promo-copy").textContent="Скопировано";}catch{alert(promoCreatedCode.textContent);}});
+    document.getElementById("promo-refresh").addEventListener("click",loadPromos);
 
     // ЗАГРУЗКА СПИСКА НОВОСТЕЙ
     async function loadNews() {
