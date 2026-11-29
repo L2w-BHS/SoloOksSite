@@ -2,6 +2,8 @@
 .env.*
 node_modules/
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
 *.sqbpro
