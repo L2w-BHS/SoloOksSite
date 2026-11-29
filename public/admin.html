@@ -8,6 +8,23 @@
     <link rel="stylesheet" href="./css/site.css">
 <style>
 body.news-admin-page{background:#fff7fa!important;color:#302631!important;font-family:'Manrope',Arial,sans-serif!important}.admin-shell{max-width:1180px!important}.admin-top,.admin-panel{border-color:#f0dce6!important;border-radius:20px!important}.admin-top .brand{color:#302631!important}.admin-top nav a,.text-button{color:#c92e76!important}.admin-panel{box-shadow:0 12px 35px rgba(142,57,100,.07)!important}.admin-heading h1,.editor-section-heading h2,.list-heading h2{font-family:'Playfair Display',Georgia,serif!important}.news-kicker{color:#c92e76!important}.news-button{background:#e94c91!important;border-radius:999px!important}.news-button:hover{background:#c92e76!important}.admin-panel input,.admin-panel textarea,.admin-panel select{border-color:#e8cad8!important;border-radius:10px!important}.admin-news-item{border-color:#f0dce6!important;border-radius:14px!important}
+
+/* Контрастный текст на всех кнопках админки */
+body.news-admin-page button,
+body.news-admin-page button.news-button,
+body.news-admin-page button.text-button {
+    color: #171217 !important;
+    font-weight: 700 !important;
+}
+body.news-admin-page button:disabled {
+    color: #777 !important;
+    opacity: .65;
+    cursor: not-allowed;
+}
+body.news-admin-page button:focus-visible {
+    outline: 3px solid #302631;
+    outline-offset: 3px;
+}
 </style>
 </head>
 
