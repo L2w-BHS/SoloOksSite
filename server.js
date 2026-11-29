@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -27,6 +26,12 @@ const EBOOK_GOOGLE_SHEETS_SECRET = process.env.EBOOK_GOOGLE_SHEETS_SECRET;
 const AUDIO_GOOGLE_SHEETS_URL = process.env.AUDIO_GOOGLE_SHEETS_URL;
 const AUDIO_GOOGLE_SHEETS_SECRET = process.env.AUDIO_GOOGLE_SHEETS_SECRET;
 
+// Отдельная таблица для книги «Шаг королевы»
+const STEP_QUEEN_GOOGLE_SHEETS_URL =
+    process.env.STEP_QUEEN_GOOGLE_SHEETS_URL;
+const STEP_QUEEN_GOOGLE_SHEETS_SECRET =
+    process.env.STEP_QUEEN_GOOGLE_SHEETS_SECRET;
+
 const YOOKASSA_SHOP_ID = process.env.YOOKASSA_SHOP_ID;
 const YOOKASSA_SECRET_KEY = process.env.YOOKASSA_SECRET_KEY;
 
@@ -38,6 +43,7 @@ const POSTCARD_AMOUNT = 175 ;
 const EBOOK_AMOUNT = 700 
 const AUDIO_AMOUNT = 700;
 const DIGITAL_BOOK_AMOUNT = 700;
+const STEP_QUEEN_AMOUNT = 1000;
 const PAYMENT_TIME_MS = 15 * 60 * 1000;
 
 // Версии документов. Меняй при публикации новой редакции.
@@ -120,6 +126,30 @@ db.exec(`
     )
 `);
 
+// Заказы книги «Шаг королевы»
+db.exec(`
+    CREATE TABLE IF NOT EXISTS step_queen_orders (
+        order_id TEXT PRIMARY KEY,
+        full_name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        city TEXT NOT NULL DEFAULT '',
+        delivery_method TEXT NOT NULL DEFAULT '',
+        social TEXT,
+        amount INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        payment_id TEXT,
+        expires_at TEXT,
+        google_sheets_sent INTEGER NOT NULL DEFAULT 0,
+
+        offer_accepted INTEGER NOT NULL DEFAULT 0,
+        personal_data_consent INTEGER NOT NULL DEFAULT 0,
+        offer_version TEXT,
+        consent_version TEXT,
+        consented_at TEXT
+    )
+`);
+
 function addMissingColumns(tableName, definitions) {
     // Имена таблиц здесь задаются только самим сервером.
     const columns = db.prepare(
@@ -154,6 +184,7 @@ const orderColumns = [
 ];
 
 addMissingColumns("orders", orderColumns);
+addMissingColumns("step_queen_orders", orderColumns);
 
 addMissingColumns("postcard_orders", [
     ["postcard_number", "INTEGER NOT NULL DEFAULT 1"],
@@ -176,6 +207,12 @@ db.exec(`
 db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS idx_postcard_orders_payment_id
     ON postcard_orders(payment_id)
+    WHERE payment_id IS NOT NULL
+`);
+
+db.exec(`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_step_queen_orders_payment_id
+    ON step_queen_orders(payment_id)
     WHERE payment_id IS NOT NULL
 `);
 
@@ -239,6 +276,9 @@ app.get("/api/status", (req, res) => {
                 ? "Настроена" : "Не настроена",
         audioGoogleSheets:
             AUDIO_GOOGLE_SHEETS_URL && AUDIO_GOOGLE_SHEETS_SECRET
+                ? "Настроена" : "Не настроена",
+        stepQueenGoogleSheets:
+            STEP_QUEEN_GOOGLE_SHEETS_URL && STEP_QUEEN_GOOGLE_SHEETS_SECRET
                 ? "Настроена" : "Не настроена",
         payment:
             YOOKASSA_SHOP_ID && YOOKASSA_SECRET_KEY
@@ -536,6 +576,58 @@ const findPostcardOrderByPayment = db.prepare(`
     SELECT * FROM postcard_orders WHERE payment_id = ?
 `);
 
+// Книга «Шаг королевы»
+const saveStepQueenOrder = db.prepare(`
+    INSERT INTO step_queen_orders (
+        order_id,
+        full_name,
+        phone,
+        city,
+        delivery_method,
+        social,
+        amount,
+        status,
+        created_at,
+        expires_at,
+        offer_accepted,
+        personal_data_consent,
+        offer_version,
+        consent_version,
+        consented_at
+    )
+    VALUES (
+        @orderId,
+        @fullName,
+        @phone,
+        @city,
+        @deliveryMethod,
+        @social,
+        @amount,
+        @status,
+        @createdAt,
+        @expiresAt,
+        @offerAccepted,
+        @personalDataConsent,
+        @offerVersion,
+        @consentVersion,
+        @consentedAt
+    )
+`);
+
+const updateStepQueenPayment = db.prepare(`
+    UPDATE step_queen_orders
+    SET payment_id = ?
+    WHERE order_id = ?
+`);
+
+const findStepQueenOrder = db.prepare(`
+    SELECT * FROM step_queen_orders WHERE order_id = ?
+`);
+
+const findStepQueenOrderByPayment = db.prepare(`
+    SELECT * FROM step_queen_orders WHERE payment_id = ?
+`);
+
 const saveDigitalOrder = db.prepare(`
     INSERT INTO digital_orders (
         order_id, product_type, full_name, phone, email, social,
@@ -639,6 +731,25 @@ async function sendPostcardToGoogleSheets(order) {
     );
 }
 
+async function sendStepQueenToGoogleSheets(order) {
+    return postToGoogleSheets(
+        STEP_QUEEN_GOOGLE_SHEETS_URL,
+        STEP_QUEEN_GOOGLE_SHEETS_SECRET,
+        {
+            orderType: "step_queen",
+            orderId: order.order_id,
+            fullName: order.full_name,
+            phone: order.phone,
+            city: order.city || "",
+            deliveryMethod: order.delivery_method || "",
+            social: order.social || "",
+            amount: order.amount,
+            status: "paid",
+            createdAt: order.created_at
+        }
+    );
+}
+
 async function sendDigitalOrderToGoogleSheets(order) {
     const isEbook = order.product_type === "ebook";
     return postToGoogleSheets(
@@ -670,6 +781,11 @@ async function sendPaidOrdersToSheets() {
 
     const postcards = db.prepare(`
         SELECT * FROM postcard_orders
+        WHERE status = 'paid' AND google_sheets_sent = 0
+    `).all();
+
+    const stepQueenOrders = db.prepare(`
+        SELECT * FROM step_queen_orders
         WHERE status = 'paid' AND google_sheets_sent = 0
     `).all();
 
@@ -722,6 +838,31 @@ async function sendPaidOrdersToSheets() {
         }
     }
 
+    // «Шаг королевы» — если отдельная таблица не настроена, пропускаем без спама в логах.
+    if (STEP_QUEEN_GOOGLE_SHEETS_URL && STEP_QUEEN_GOOGLE_SHEETS_SECRET) {
+        for (const order of stepQueenOrders) {
+            try {
+                await sendStepQueenToGoogleSheets(order);
+
+                db.prepare(`
+                    UPDATE step_queen_orders
+                    SET google_sheets_sent = 1
+                    WHERE order_id = ? AND status = 'paid'
+                `).run(order.order_id);
+
+                console.log(
+                    "Заказ «Шаг королевы» отправлен в Google:",
+                    order.order_id
+                );
+            } catch (error) {
+                console.error(
+                    "Ошибка отправки «Шаг королевы» в Google:",
+                    error.message
+                );
+            }
+        }
+    }
+
     for (const order of digitalOrders) {
         try {
             await sendDigitalOrderToGoogleSheets(order);
@@ -760,6 +901,14 @@ function expireUnpaidOrders() {
           AND expires_at <= ?
     `).run(now);
 
+    const stepQueen = db.prepare(`
+        UPDATE step_queen_orders
+        SET status = 'expired'
+        WHERE status = 'pending'
+          AND expires_at IS NOT NULL
+          AND expires_at <= ?
+    `).run(now);
+
     const digital = db.prepare(`
         UPDATE digital_orders
         SET status = 'expired'
@@ -768,7 +917,11 @@ function expireUnpaidOrders() {
           AND expires_at <= ?
     `).run(now);
 
-    const total = books.changes + postcards.changes + digital.changes;
+    const total =
+        books.changes +
+        postcards.changes +
+        stepQueen.changes +
+        digital.changes;
 
     if (total > 0) {
         console.log("Истёк срок оплаты заказов:", total);
@@ -1098,6 +1251,155 @@ app.post("/api/postcard/create-payment", async (req, res) => {
 });
 
 // ==========================================
+// 10.1 СОЗДАНИЕ ЗАКАЗА КНИГИ «ШАГ КОРОЛЕВЫ» — 1000 ₽
+// ==========================================
+
+app.post("/api/step-queen/create-order", async (req, res) => {
+    const {
+        fullName,
+        phone,
+        city,
+        deliveryMethod,
+        social
+    } = req.body || {};
+
+    if (!hasRequiredConsents(req.body)) {
+        return consentError(res);
+    }
+
+    if (
+        typeof fullName !== "string" || !fullName.trim() ||
+        typeof phone !== "string" || !phone.trim() ||
+        typeof city !== "string" || !city.trim() ||
+        typeof deliveryMethod !== "string" ||
+        !deliveryMethod.trim() ||
+        (social !== undefined && typeof social !== "string")
+    ) {
+        return res.status(400).json({
+            message:
+                "Заполни ФИО, телефон, город и способ доставки."
+        });
+    }
+
+    if (
+        fullName.trim().length > 200 ||
+        phone.trim().length > 50 ||
+        city.trim().length > 100 ||
+        deliveryMethod.trim().length > 200 ||
+        (typeof social === "string" && social.length > 500)
+    ) {
+        return res.status(400).json({
+            message: "Некоторые поля слишком длинные."
+        });
+    }
+
+    if (!YOOKASSA_SHOP_ID || !YOOKASSA_SECRET_KEY) {
+        return res.status(503).json({
+            message: "Оплата временно недоступна. Попробуй позже."
+        });
+    }
+
+    const now = new Date();
+
+    const order = {
+        orderId: crypto.randomUUID(),
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        city: city.trim(),
+        deliveryMethod: deliveryMethod.trim(),
+        social: typeof social === "string" ? social.trim() : "",
+        amount: STEP_QUEEN_AMOUNT,
+        status: "pending",
+        createdAt: now.toISOString(),
+        expiresAt: new Date(
+            now.getTime() + PAYMENT_TIME_MS
+        ).toISOString(),
+
+        offerAccepted: 1,
+        personalDataConsent: 1,
+        offerVersion: OFFER_VERSION,
+        consentVersion: PERSONAL_DATA_CONSENT_VERSION,
+        consentedAt: now.toISOString()
+    };
+
+    try {
+        saveStepQueenOrder.run(order);
+
+        const payment = await yookassaRequest("/payments", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Idempotence-Key": order.orderId
+            },
+            body: JSON.stringify({
+                amount: {
+                    value: STEP_QUEEN_AMOUNT.toFixed(2),
+                    currency: "RUB"
+                },
+                capture: true,
+                confirmation: {
+                    type: "redirect",
+                    return_url:
+                        `${SITE_URL}/book-step-queen.html?payment=return`
+                },
+                description:
+                    `Предзаказ книги «Шаг королевы». Заказ ${order.orderId}`,
+                metadata: {
+                    order_id: order.orderId,
+                    order_type: "step_queen"
+                }
+            })
+        });
+
+        if (
+            !payment.id ||
+            !payment.confirmation ||
+            !payment.confirmation.confirmation_url
+        ) {
+            throw new Error(
+                "ЮKassa не вернула ссылку для оплаты."
+            );
+        }
+
+        updateStepQueenPayment.run(payment.id, order.orderId);
+
+        console.log("Создан заказ «Шаг королевы»:", order.orderId);
+        console.log("Создан платёж:", payment.id);
+        console.log(
+            "Согласия записаны для «Шаг королевы»:",
+            order.orderId,
+            order.consentedAt
+        );
+
+        return res.status(201).json({
+            orderId: order.orderId,
+            amount: order.amount,
+            status: "pending",
+            paymentUrl: payment.confirmation.confirmation_url,
+            expiresAt: order.expiresAt,
+            message:
+                "Заказ создан. Оплатите его в течение 15 минут."
+        });
+    } catch (error) {
+        console.error(
+            "Ошибка создания заказа «Шаг королевы»:",
+            error.message
+        );
+
+        db.prepare(`
+            UPDATE step_queen_orders
+            SET status = 'payment_error'
+            WHERE order_id = ? AND status = 'pending'
+        `).run(order.orderId);
+
+        return res.status(502).json({
+            message:
+                "Не удалось создать платёж. Попробуй позже."
+        });
+    }
+});
+
+// ==========================================
 // ЦИФРОВЫЕ ВЕРСИИ: PDF И АУДИО — 1000 ₽
 // ==========================================
 
@@ -1269,7 +1571,7 @@ app.post("/api/yookassa-webhook", async (req, res) => {
 
         if (
             !orderId ||
-            !["book", "postcard", "ebook", "audio"].includes(orderType)
+            !["book", "postcard", "ebook", "audio", "step_queen"].includes(orderType)
         ) {
             console.error(
                 "Нет корректных метаданных платежа:",
@@ -1284,6 +1586,8 @@ app.post("/api/yookassa-webhook", async (req, res) => {
             order = findPostcardOrder.get(orderId);
         } else if (orderType === "ebook" || orderType === "audio") {
             order = findDigitalOrder.get(orderId);
+        } else if (orderType === "step_queen") {
+            order = findStepQueenOrder.get(orderId);
         } else {
             order = findBookOrder.get(orderId);
         }
@@ -1322,6 +1626,12 @@ app.post("/api/yookassa-webhook", async (req, res) => {
         } else if (orderType === "ebook" || orderType === "audio") {
             db.prepare(`
                 UPDATE digital_orders
+                SET status = 'paid'
+                WHERE order_id = ? AND payment_id = ? AND status != 'paid'
+            `).run(orderId, paymentId);
+        } else if (orderType === "step_queen") {
+            db.prepare(`
+                UPDATE step_queen_orders
                 SET status = 'paid'
                 WHERE order_id = ? AND payment_id = ? AND status != 'paid'
             `).run(orderId, paymentId);

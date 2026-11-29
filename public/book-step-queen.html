@@ -1,33 +1,567 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#fffafc">
     <link rel="icon" href="./images/logo.jpg?v=3" type="image/jpeg">
+
     <title>Шаг королевы — Оксана Соло</title>
-    <meta name="description" content="Страница книги «Шаг королевы» Оксаны Соло.">
+    <meta name="description" content="Книга Оксаны Соло о том, как ходьба и походы возвращают молодость, красоту и здоровье.">
+    <meta property="og:image" content="https://solooksshop.ru/images/step-queen.jpg">
+
     <link rel="stylesheet" href="./css/site.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="site-nav-wrap">
-            <a class="brand-mark" href="/" aria-label="Solo — главная">
-                <img src="./images/logo.png" alt="Oks" class="brand-logo">
-                <span class="brand-solo">Solo</span>
-            </a>
-            <a class="nav-contact" href="/#books">← Все книги</a>
-        </div>
-    </header>
 
-    <main class="home-section">
-        <div class="home-shell">
-            <div class="section-heading">
-                <span class="eyebrow">КНИГА ОКСАНЫ СОЛО</span>
-                <h1>Шаг королевы</h1>
-                <p>Страница книги готовится к публикации.</p>
+<!-- ============================================================
+     ШАПКА СТРАНИЦЫ КНИГИ
+     ============================================================ -->
+<header class="book-page-header">
+    <div class="home-shell">
+        <a class="brand-mark" href="/" aria-label="OksSolo — главная">
+            <img src="./images/logo.png" alt="Oks" class="brand-logo">
+            <span class="brand-solo">Solo</span>
+        </a>
+        <a class="book-back-link" href="./">← На главную</a>
+    </div>
+</header>
+
+<main>
+
+<!-- ============================================================
+     ГЛАВНЫЙ ЭКРАН КНИГИ
+     ============================================================ -->
+<section class="book-detail-hero">
+    <div class="home-shell book-detail-grid">
+
+        <div class="book-detail-cover">
+            <!-- ╔══════════════════════════════════════════════════════════╗
+                 ║  ОБЛОЖКА КНИГИ «ШАГ КОРОЛЕВЫ»                              ║
+                 ║  Файл:  public/images/step-queen.jpg                     ║
+                 ║  Размер: ~700×1000 px (2:3), JPG                         ║
+                 ╚══════════════════════════════════════════════════════════╝ -->
+            <img alt="Обложка книги «Шаг королевы»" src="./images/step-queen.jpg">
+            <span class="book-cover-caption">КНИГА О ХОДЬБЕ, МОЛОДОСТИ И ЗДОРОВЬЕ</span>
+        </div>
+
+        <div class="book-detail-copy">
+            <span class="eyebrow">КНИГА ОКСАНЫ СОЛО</span>
+            <h1>Шаг королевы</h1>
+            <p class="book-detail-lead">Книга о том, как ходьба и походы возвращают молодость, красоту и здоровье.</p>
+            <p>Большинство книг о дальних походах написаны мужчинами и про мужчин: преодоление, выживание, рекорды. Эта книга — другая. Она от женщины и для женщин: о том, как тропа меняет не только душу, но и тело, кожу, сон и здоровье.</p>
+
+            <div class="book-detail-facts">
+                <span>Личный опыт</span>
+                <span>Практические советы</span>
+                <span>Комментарий психолога</span>
+            </div>
+
+            <div class="book-detail-price">
+                <strong>1000 ₽</strong>
+            </div>
+
+            <div class="hero-actions">
+                <button class="btn-primary" id="open-order-form" type="button">Заказать книгу <span>↗</span></button>
+                <a class="btn-outline" href="#about-book">О книге</a>
+            </div>
+
+            <p class="delivery-note">Доставка обсуждается отдельно и оплачивается покупателем.</p>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<!-- ============================================================
+     О КНИГЕ
+     ============================================================ -->
+<section class="about" id="about-book">
+    <div class="container">
+        <h2>О чём эта книга</h2>
+
+        <p>Мне 47. В тайге меня не раз спрашивали: «Как вы умудряетесь выглядеть так, словно только что приехали с отдыха, а не идёте третий месяц по лесам и болотам?» Это трудно было объяснить в двух словах. Тогда я поняла, что систематизирую и напишу об этом. Книга — мой ответ.</p>
+
+        <p>Я впервые пошла в поход в сорок лет — в обычной городской обуви, без денег и подготовки. Потом были небольшие походы с палаткой в России и Турции. А потом — 600 км по Уралу, 2 300 км по Большой уральской тропе и 1 600 км по Кавказу, от моря до моря. И я поняла: тропы меняют не только душу. Они меняют тело, кожу, сон, здоровье и представление женщины о себе.</p>
+
+        <p>«Шаг королевы» — это честная история моих перемен и практическое руководство для ваших.</p>
+
+        <div class="book-details-list">
+            <h3>Что внутри</h3>
+            <ul>
+                <li>Как ходьба, природа и тренировки влияют на организм.</li>
+                <li>Как поход перестраивает изнутри: движение, вода, питание, сон, закаливание.</li>
+                <li>Почему после 45 поход — не просто спорт, а комплексное решение вопросов здоровья, красоты и молодости.</li>
+                <li>Как выглядеть свежо в палатке: моя походная косметичка.</li>
+                <li>Как решиться на первый поход, выбрать маршрут и обойтись без дорогой экипировки.</li>
+                <li>Синдром материнской вины — как разрешить себе уйти на тропу и договориться с близкими.</li>
+                <li>Страх в походе и постпоходная пустота — с комментарием психолога.</li>
+            </ul>
+        </div>
+
+        <p>Это книга не о том, чтобы выжить в горах. Это книга о том, как после сорока выйти из чужих ожиданий и сделать свой шаг — шаг королевы.</p>
+    </div>
+</section>
+
+<!-- ============================================================
+     Продажа
+     ============================================================ -->
+<section class="buy" id="buy">
+    <div class="container">
+        <h2>Книга в продаже</h2>
+        <p>Доставка: Озон, Яндекс, СДЕК, Почта РФ (обсуждается и оплачивается отдельно).</p>
+        <p>Книга «Шаг королевы» будет отправляться после выхода из печати. Точная дата будет объявлена дополнительно.</p>
+
+        <div class="price-options">
+            <div class="price-option">
+                <h3>Цена за 1 экземпляр</h3>
+                <p class="price">1000 ₽</p>
+            </div>
+            <div class="price-option">
+                <h3>Уже читали «Урал БЕЗ каблуков»?</h3>
+                <p>Напишите мне — обсудим условия для постоянных читателей.</p>
             </div>
         </div>
-    </main>
+
+        <p>Доставка обсуждается отдельно.</p>
+        <p>Для жителей Миасса, Златоуста, Пласта, Челябинска, Магнитогорска и Екатеринбурга возможна передача книг на встречах.</p>
+    </div>
+</section>
+
+<!-- ============================================================
+     МОДАЛКА ЗАКАЗА КНИГИ
+     ============================================================ -->
+<div class="modal" id="order-modal" aria-hidden="true">
+    <div class="modal-content order-modal-content" role="dialog" aria-modal="true" aria-labelledby="order-title">
+        <button class="close" id="close-order-form" type="button" aria-label="Закрыть форму">×</button>
+        <h2 id="order-title">Заказать книгу «Шаг королевы»</h2>
+        <p class="order-description">Заполните данные для оформления заказа.</p>
+        <p><strong>Стоимость доставки в цену книги не входит и оплачивается отдельно. Способ доставки и её стоимость согласовываются с покупателем индивидуально в зависимости от региона и выбранного способа получения.</strong></p>
+
+        <form id="order-form">
+            <label for="customer-name">ФИО *</label>
+            <input autocomplete="name" id="customer-name" name="fullName" placeholder="Иванов Иван Иванович" required type="text">
+
+            <label for="phone">Номер телефона *</label>
+            <input autocomplete="tel" id="phone" maxlength="18" name="phone" pattern="\+7 \([0-9]{3}\) [0-9]{3}-[0-9]{2}-[0-9]{2}" placeholder="+7 (999) 123-45-67" required title="Введите номер в формате +7 (999) 123-45-67" type="tel">
+
+            <label for="customer-city">Город *</label>
+            <input autocomplete="address-level2" id="customer-city" name="city" placeholder="Например, Миасс" required type="text">
+
+            <label for="customer-delivery">Способ доставки *</label>
+            <input id="customer-delivery" name="deliveryMethod" placeholder="Ozon, Яндекс, Почта РФ" required type="text">
+
+            <label for="customer-social">Соц. сеть для связи</label>
+            <textarea id="customer-social" name="social" placeholder="ВК, MAX или другой удобный способ связи" rows="2"></textarea>
+
+            <div class="legal-consent-field">
+                <input id="book-offer-accepted" name="offerAccepted" required type="checkbox" value="yes">
+                <label for="book-offer-accepted">Я ознакомился(лась) и согласен(на) с условиями покупки, изложенными в <a href="./offer.html" rel="noopener noreferrer" target="_blank">публичной оферте</a>.</label>
+            </div>
+
+            <div class="legal-consent-field">
+                <input id="book-personal-data-consent" name="personalDataConsent" required type="checkbox" value="yes">
+                <label for="book-personal-data-consent">Даю отдельное согласие на обработку персональных данных для оформления и исполнения заказа. <a href="./personal-data-consent.html" rel="noopener noreferrer" target="_blank">Текст согласия</a>; <a href="./privacy.html" rel="noopener noreferrer" target="_blank">политика обработки данных</a>.</label>
+            </div>
+
+            <input type="hidden" name="consentVersion" value="2026-10-28">
+
+            <p class="order-required-note">* — обязательные поля</p>
+            <button class="button order-submit" type="submit">Купить — 1000 ₽</button>
+        </form>
+
+        <div class="order-success" id="order-success" role="status" hidden>
+            <h3>Заказ создан!</h3>
+            <p id="order-success-details"></p>
+            <p id="payment-countdown">Оплатите заказ в течение 15 минут.</p>
+            <a class="button" href="#" id="pay-order-button">Перейти к оплате</a>
+            <button class="button" id="finish-order" type="button">Понятно</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     ЮРИДИЧЕСКАЯ ИНФОРМАЦИЯ
+     ============================================================ -->
+<section class="legal-section" id="legal">
+    <div class="legal-container">
+        <p class="legal-eyebrow">Покупателям</p>
+        <h2>Информация о заказе</h2>
+        <p class="legal-intro">Здесь собраны сведения о продавце, заказе книги «Шаг королевы», оплате, доставке и условиях покупки.</p>
+
+        <div class="legal-card">
+            <h3>Продавец и контакты</h3>
+            <p><strong>Продавец:</strong> Оксана Соло (Лыткина)</p>
+            <p><strong>ИНН:</strong> 741512659177</p>
+            <p><strong>Статус:</strong> плательщик налога на профессиональный доход (самозанятая).</p>
+            <p><strong>Связь с продавцом:</strong></p>
+            <div class="legal-links">
+                <a href="https://vk.ru/solooks" rel="noopener noreferrer" target="_blank">Написать в ВК</a>
+                <a href="https://max.ru/u/f9LHodD0cOKoPlXvHjyeS63ThfyGuHkc5VVHCnR3w_8VFdgct9jYNwbEOpI" rel="noopener noreferrer" target="_blank">Написать в MAX</a>
+            </div>
+        </div>
+
+        <details class="legal-details" open>
+            <summary>Заказ и характеристики книги</summary>
+            <div class="legal-details-content">
+                <p><strong>Название:</strong> «Шаг королевы».</p>
+                <p><strong>Автор:</strong> Оксана Соло.</p>
+                <p><strong>Формат:</strong> печатная книга.</p>
+                <p><strong>Цена заказа:</strong> 1 000 ₽ за экземпляр.</p>
+                <p>Подробные характеристики издания (объём, оформление, дата выхода) будут опубликованы дополнительно.</p>
+                <p>Цена книги не включает доставку. Стоимость доставки оплачивается покупателем отдельно по тарифу выбранной службы доставки.</p>
+            </div>
+        </details>
+
+        <details class="legal-details">
+            <summary>Порядок оплаты</summary>
+            <div class="legal-details-content">
+                <p>Для оформления заказа покупатель полностью оплачивает стоимость книги — 1 000 ₽ за один экземпляр.</p>
+                <p>Стоимость доставки в эту сумму не входит и оплачивается отдельно. Порядок и момент оплаты доставки необходимо согласовать с продавцом до отправки заказа.</p>
+                <p>Заказ считается оплаченным после подтверждения поступления платежа платёжным сервисом или продавцом.</p>
+                <p>После получения оплаты продавец оформляет и передаёт покупателю чек в соответствии с применимыми требованиями законодательства.</p>
+                <p>Если платёж не прошёл или его статус не подтверждён, не следует повторно оплачивать заказ, пока покупатель не уточнит статус платежа.</p>
+            </div>
+        </details>
+
+        <details class="legal-details">
+            <summary>Доставка и получение книги</summary>
+            <div class="legal-details-content">
+                <p>Доставка не включена в цену книги. Её стоимость рассчитывается отдельно по тарифу выбранной службы доставки и оплачивается покупателем.</p>
+                <p>Способ доставки, её стоимость, адрес или пункт получения, а также предполагаемый срок отправки согласовываются с покупателем отдельно.</p>
+                <p>Возможность личной передачи книги и место встречи необходимо предварительно согласовать с продавцом.</p>
+            </div>
+        </details>
+
+        <details class="legal-details">
+            <summary>Отмена заказа, возвраты и претензии</summary>
+            <div class="legal-details-content">
+                <p>Права покупателя, порядок отказа от заказа, возврата денежных средств и предъявления претензий определяются действующим законодательством Российской Федерации.</p>
+                <p>Для обращения по заказу покупатель может связаться с продавцом через ВК или MAX, указав номер заказа (если он присвоен) и суть обращения.</p>
+                <p>Возврат денежных средств, когда он предусмотрен законом или согласован сторонами на законных основаниях, производится в установленном порядке.</p>
+                <p>Это условие не ограничивает обязательные права потребителя, предусмотренные законодательством.</p>
+            </div>
+        </details>
+
+        <details class="legal-details">
+            <summary>Публичная оферта на покупку книги</summary>
+            <div class="legal-details-content">
+                <p><strong>1. Общие положения</strong></p>
+                <p>Настоящий раздел содержит условия, на которых продавец предлагает оформить заказ печатной книги «Шаг королевы».</p>
+                <p><strong>2. Предмет заказа</strong></p>
+                <p>Продавец принимает заказы на печатное издание книги «Шаг королевы», автор — Оксана Соло.</p>
+                <p><strong>3. Цена и оплата</strong></p>
+                <p>Стоимость одного экземпляра при заказе составляет 1 000 (одну тысячу) рублей. Книга оплачивается полностью до её получения. Доставка в цену книги не входит и оплачивается отдельно.</p>
+                <p><strong>4. Оформление заказа</strong></p>
+                <p>Покупатель предоставляет сведения, необходимые для оформления и исполнения заказа. Продавец связывается с покупателем для уточнения доставки и других деталей, если они не определены при оформлении.</p>
+                <p><strong>5. Передача книги</strong></p>
+                <p>Книга передаётся покупателю после её выхода в обращение и согласования способа доставки или личной передачи. Конкретные сроки отправки и получения необходимо согласовать с продавцом.</p>
+                <p><strong>6. Отмена и возврат</strong></p>
+                <p>Вопросы отмены заказа, возврата оплаты и рассмотрения претензий разрешаются в соответствии с законодательством Российской Федерации.</p>
+                <p><strong>7. Контакты</strong></p>
+                <p>По вопросам заказа покупатель может обратиться к продавцу через <a href="https://vk.ru/solooks" rel="noopener noreferrer" target="_blank">ВК</a> или <a href="https://max.ru/u/f9LHodD0cOKoPlXvHjyeS63ThfyGuHkc5VVHCnR3w_8VFdgct9jYNwbEOpI" rel="noopener noreferrer" target="_blank">MAX</a>.</p>
+            </div>
+        </details>
+
+        <p class="legal-footer">© Оксана Соло. «Шаг королевы».</p>
+    </div>
+</section>
+
+<!-- Юридические ссылки под секцией -->
+<div class="legal-links book-legal-links">
+    <a href="./privacy.html">Политика обработки персональных данных</a><span> · </span>
+    <a href="./personal-data-consent.html">Согласие на обработку персональных данных</a><span> · </span>
+    <a href="./offer.html">Публичная оферта</a><span> · </span>
+    <a href="./cookie-policy.html">Информация о cookie</a><span> · </span>
+    <button class="cookie-settings-link" id="cookie-settings-open" type="button">Настройки cookie</button>
+</div>
+
+<!-- ============================================================
+     ПОДВАЛ
+     ============================================================ -->
+<footer class="site-footer book-footer">
+    <div class="home-shell footer-bottom">
+        <span>© Оксана Соло, 2026</span>
+        <a href="mailto:PRmiass@yandex.ru">Связаться с автором</a>
+    </div>
+</footer>
+
+<!-- ============================================================
+     COOKIE-БАННЕР
+     ============================================================ -->
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-banner-title" hidden>
+    <div class="cookie-banner-copy">
+        <h2 id="cookie-banner-title">Настройки cookie</h2>
+        <p>Сайт может использовать необходимые технические технологии. В проверенных HTML/JS-файлах счётчики аналитики и рекламные пиксели не обнаружены. Необязательные cookie по умолчанию выключены. <a href="./cookie-policy.html">Подробнее</a>.</p>
+    </div>
+    <div class="cookie-banner-actions">
+        <button class="cookie-button cookie-button-secondary" id="cookie-reject" type="button">Отказаться от необязательных</button>
+        <button class="cookie-button cookie-button-secondary" id="cookie-settings" type="button">Настроить</button>
+        <button class="cookie-button cookie-button-primary" id="cookie-accept" type="button">Разрешить необязательные</button>
+    </div>
+</div>
+
+<div class="cookie-settings-modal" id="cookie-settings-modal" role="dialog" aria-modal="true" aria-labelledby="cookie-settings-title" hidden>
+    <div class="cookie-settings-backdrop" data-cookie-close=""></div>
+    <div class="cookie-settings-dialog">
+        <button class="cookie-settings-close" type="button" data-cookie-close aria-label="Закрыть">×</button>
+        <h2 id="cookie-settings-title">Настройки cookie</h2>
+        <p>Вы можете отказаться от необязательных cookie. Технические технологии, необходимые для безопасности и работы заказа, могут оставаться активными.</p>
+
+        <div class="cookie-category">
+            <div>
+                <strong>Необходимые</strong>
+                <p>Нужны для базовой работы сайта и сохранения настроек. Их нельзя выключить этим переключателем.</p>
+            </div>
+            <label class="cookie-switch-label"><input type="checkbox" checked disabled> Всегда включены</label>
+        </div>
+
+        <div class="cookie-category">
+            <div>
+                <strong>Аналитические и рекламные</strong>
+                <p>Используются для статистики и рекламы. В проверенных файлах такие сервисы сейчас не обнаружены; их подключение потребует отдельной настройки блокировки до согласия.</p>
+            </div>
+            <label class="cookie-switch-label"><input id="cookie-analytics-toggle" type="checkbox"> Разрешить</label>
+        </div>
+
+        <p class="cookie-settings-warning">Выбор сохраняется в localStorage. Это окно само по себе не отключает cookie, которые сервер или платёжный сервис устанавливают независимо от страницы.</p>
+
+        <div class="cookie-settings-actions">
+            <button class="cookie-button cookie-button-primary" id="cookie-save-settings" type="button">Сохранить выбор</button>
+            <button class="cookie-button cookie-button-secondary" id="cookie-modal-reject" type="button">Отказаться от необязательных</button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     СКРИПТЫ
+     ============================================================ -->
+
+<script>
+/* Модалка заказа печатной книги «Шаг королевы» */
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("order-modal");
+    const openButton = document.getElementById("open-order-form");
+    const closeButton = document.getElementById("close-order-form");
+    const form = document.getElementById("order-form");
+    const successMessage = document.getElementById("order-success");
+    const finishButton = document.getElementById("finish-order");
+    const details = document.getElementById("order-success-details");
+    const countdown = document.getElementById("payment-countdown");
+    const payButton = document.getElementById("pay-order-button");
+
+    if (!modal || !openButton || !closeButton || !form || !successMessage || !finishButton || !details || !countdown || !payButton) return;
+
+    let countdownInterval = null;
+
+    function openModal() {
+        form.reset();
+        form.hidden = false;
+        successMessage.hidden = true;
+        modal.style.display = "flex";
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        form.querySelector("input")?.focus();
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        if (openButton) openButton.focus();
+    }
+
+    function startCountdown(expiresAt) {
+        if (countdownInterval) clearInterval(countdownInterval);
+        const deadline = new Date(expiresAt).getTime();
+
+        function updateCountdown() {
+            const remaining = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+            const minutes = Math.floor(remaining / 60);
+            const seconds = remaining % 60;
+
+            if (remaining > 0) {
+                countdown.textContent =
+                    `Оплатите заказ в течение ${minutes}:` +
+                    String(seconds).padStart(2, "0") +
+                    " минут:секунд.";
+            } else {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                countdown.textContent = "Время оплаты истекло. Если вы не оплатили заказ, оформите новый.";
+                payButton.removeAttribute("href");
+                payButton.setAttribute("aria-disabled", "true");
+                payButton.textContent = "Время оплаты истекло";
+            }
+        }
+
+        payButton.setAttribute("aria-disabled", "false");
+        updateCountdown();
+        if (deadline > Date.now()) countdownInterval = setInterval(updateCountdown, 1000);
+    }
+
+    openButton.addEventListener("click", openModal);
+    closeButton.addEventListener("click", closeModal);
+    finishButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modal.classList.contains("active")) closeModal();
+    });
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+
+        if (!form.elements.offerAccepted.checked || !form.elements.personalDataConsent.checked) {
+            alert("Для оформления заказа необходимо принять оферту и отдельно дать согласие на обработку персональных данных.");
+            return;
+        }
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = "Создаём заказ...";
+
+        try {
+            const data = Object.fromEntries(new FormData(form).entries());
+            data.offerAccepted = form.elements.offerAccepted.checked;
+            data.personalDataConsent = form.elements.personalDataConsent.checked;
+
+            const response = await fetch("./api/step-queen/create-order", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const responseText = await response.text();
+            let result;
+            try { result = JSON.parse(responseText); }
+            catch { throw new Error("Сервер вернул непонятный ответ. Попробуйте позже."); }
+
+            if (!response.ok) throw new Error(result.message || "Не удалось создать заказ.");
+            if (!result.paymentUrl || !result.expiresAt) throw new Error("Сервер не вернул ссылку на оплату.");
+
+            details.textContent = `Заказ № ${result.orderId}. Сумма: ${result.amount} ₽.`;
+            payButton.href = result.paymentUrl;
+            payButton.textContent = "Перейти к оплате";
+            countdown.textContent = "Оплатите заказ в течение 15 минут.";
+
+            form.hidden = true;
+            successMessage.hidden = false;
+
+            startCountdown(result.expiresAt);
+            payButton.focus();
+        } catch (error) {
+            alert(error.message || "Не удалось связаться с сервером.");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Купить — 1000 ₽";
+        }
+    });
+});
+</script>
+
+<script>
+/* Автоформат телефона в модалке заказа */
+(function () {
+    const phone = document.getElementById("phone");
+    if (!phone) return;
+
+    phone.addEventListener("input", function () {
+        let digits = this.value.replace(/\D/g, "");
+        if (digits.startsWith("7") || digits.startsWith("8")) digits = digits.slice(1);
+        digits = digits.slice(0, 10);
+
+        let result = "+7";
+        if (digits.length > 0) result += " (" + digits.slice(0, 3);
+        if (digits.length >= 4) result += ") " + digits.slice(3, 6);
+        if (digits.length >= 7) result += "-" + digits.slice(6, 8);
+        if (digits.length >= 9) result += "-" + digits.slice(8, 10);
+
+        this.value = result;
+    });
+})();
+</script>
+
+<script>
+/* Cookie-баннер */
+(function () {
+    const KEY = 'solooks_cookie_preferences_v1';
+    const banner = document.getElementById('cookie-banner');
+    const modal = document.getElementById('cookie-settings-modal');
+    const toggle = document.getElementById('cookie-analytics-toggle');
+    if (!banner || !modal || !toggle) return;
+
+    function read() {
+        try {
+            const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+            if (v && typeof v.analytics === 'boolean') return v;
+        } catch (e) {}
+        return null;
+    }
+
+    function activateOptionalScripts() {
+        const preferences = read();
+        if (!preferences || !preferences.analytics) return;
+        document.querySelectorAll('script[data-cookie-category="analytics"][data-cookie-src]:not([data-cookie-loaded])').forEach(function (template) {
+            const script = document.createElement('script');
+            script.src = template.getAttribute('data-cookie-src');
+            script.async = true;
+            script.dataset.cookieLoaded = 'true';
+            template.dataset.cookieLoaded = 'true';
+            template.parentNode.insertBefore(script, template.nextSibling);
+        });
+    }
+
+    function save(analytics) {
+        const value = {
+            necessary: true,
+            analytics: Boolean(analytics),
+            updatedAt: new Date().toISOString(),
+            version: 1
+        };
+        try { localStorage.setItem(KEY, JSON.stringify(value)); } catch (e) {}
+        banner.hidden = true;
+        modal.hidden = true;
+        document.documentElement.dataset.optionalCookies = value.analytics ? 'allowed' : 'rejected';
+        if (value.analytics) activateOptionalScripts();
+    }
+
+    function openSettings() {
+        const v = read();
+        toggle.checked = Boolean(v && v.analytics);
+        modal.hidden = false;
+        const close = modal.querySelector('[data-cookie-close]');
+        if (close) close.focus();
+    }
+
+    const existing = read();
+    if (!existing) banner.hidden = false;
+    else {
+        document.documentElement.dataset.optionalCookies = existing.analytics ? 'allowed' : 'rejected';
+        if (existing.analytics) activateOptionalScripts();
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', () => save(true));
+    document.getElementById('cookie-reject').addEventListener('click', () => save(false));
+    document.getElementById('cookie-settings').addEventListener('click', openSettings);
+    const opener = document.getElementById('cookie-settings-open');
+    if (opener) opener.addEventListener('click', openSettings);
+    document.getElementById('cookie-save-settings').addEventListener('click', () => save(toggle.checked));
+    document.getElementById('cookie-modal-reject').addEventListener('click', () => save(false));
+    modal.querySelectorAll('[data-cookie-close]').forEach(el => el.addEventListener('click', () => { modal.hidden = true; }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) modal.hidden = true; });
+})();
+</script>
+
 </body>
 </html>
