@@ -1483,7 +1483,6 @@ app.post("/api/step-queen/create-order", async (req, res) => {
             WHERE order_id = ? AND status = 'pending'
         `).run(order.orderId);
         releasePromoReservation(order.orderId,"payment_error");
-        releasePromoReservation(order.orderId,"payment_error");
 
         return res.status(502).json({
             message:
