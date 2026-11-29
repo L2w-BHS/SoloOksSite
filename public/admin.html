@@ -92,9 +92,12 @@ body.news-admin-page button:focus-visible {
             <div class="editor-section-heading"><span>04</span><div><h2>Промокоды</h2><p>Создавайте одноразовые скидочные коды для печатных книг.</p></div></div>
             <form id="promo-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
                 <label>Книга<select id="promo-product" required><option value="book">Урал БЕЗ каблуков — 1200 ₽</option><option value="step_queen">Шаг королевы — 1200 ₽</option></select></label>
+                <label>Способ создания<select id="promo-code-mode"><option value="auto">Автоматически</option><option value="manual">Ввести свой код</option></select></label>
+                <label id="promo-manual-code-wrap" hidden>Свой промокод<input id="promo-manual-code" type="text" maxlength="32" placeholder="Например, NEWYEAR2027" autocomplete="off"></label>
                 <label>Цена по промокоду, ₽<input id="promo-sale-amount" type="number" min="1" max="1199" step="1" placeholder="Например, 900" required></label>
                 <button class="news-button" type="submit">Создать промокод</button>
             </form>
+            <p class="image-status">Для ручного кода используй латинские буквы, цифры, дефис или подчёркивание. Пример: NEWYEAR2027.</p>
             <p id="promo-form-message" class="form-message" aria-live="polite"></p>
             <div id="promo-created" hidden style="margin:12px 0;padding:14px;background:#fff0f6;border-radius:12px"><strong>Новый промокод:</strong> <code id="promo-created-code"></code> <button id="promo-copy" class="news-button news-button-light" type="button">Копировать</button><span id="promo-created-details"></span></div>
             <div class="list-heading" style="margin-top:24px"><h2>Созданные промокоды</h2><button id="promo-refresh" class="text-button" type="button">Обновить ↻</button></div>
@@ -285,6 +288,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const newsList = document.getElementById("admin-news-list");
     const promoForm = document.getElementById("promo-form");
     const promoProduct = document.getElementById("promo-product");
+    const promoCodeMode = document.getElementById("promo-code-mode");
+    const promoManualCodeWrap = document.getElementById("promo-manual-code-wrap");
+    const promoManualCode = document.getElementById("promo-manual-code");
     const promoSaleAmount = document.getElementById("promo-sale-amount");
     const promoFormMessage = document.getElementById("promo-form-message");
     const promoList = document.getElementById("admin-promo-list");
@@ -419,13 +425,25 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         } catch(error) { promoList.textContent=error.message; }
     }
+    function updatePromoCodeMode() {
+        const manual = promoCodeMode.value === "manual";
+        promoManualCodeWrap.hidden = !manual;
+        promoManualCode.required = manual;
+    }
+    promoCodeMode.addEventListener("change", updatePromoCodeMode);
+    updatePromoCodeMode();
+
     promoForm.addEventListener("submit",async event=>{
         event.preventDefault();promoFormMessage.textContent="Создаём промокод...";
         const button=promoForm.querySelector('button[type="submit"]');button.disabled=true;
+        const payload={productType:promoProduct.value,saleAmount:Number(promoSaleAmount.value),mode:promoCodeMode.value};
+        if(promoCodeMode.value==="manual")payload.code=promoManualCode.value;
         try{
-            const result=await api("/api/admin/promo-codes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productType:promoProduct.value,saleAmount:Number(promoSaleAmount.value)})});
+            const result=await api("/api/admin/promo-codes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
             promoCreated.hidden=false;promoCreatedCode.textContent=result.code;promoCreatedDetails.textContent=" — скидка "+result.discountAmount+" ₽, итог "+result.saleAmount+" ₽";
-            promoFormMessage.textContent="Промокод создан. Он действует для одной успешной оплаты.";await loadPromos();
+            promoFormMessage.textContent="Промокод создан. Он действует для одной успешной оплаты.";
+            promoManualCode.value="";
+            await loadPromos();
         }catch(error){promoFormMessage.textContent=error.message;}finally{button.disabled=false;}
     });
     document.getElementById("promo-copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(promoCreatedCode.textContent);document.getElementById("promo-copy").textContent="Скопировано";}catch{alert(promoCreatedCode.textContent);}});
