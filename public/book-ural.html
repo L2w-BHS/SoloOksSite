@@ -669,6 +669,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function openModal() {
         form.reset();
+        orderSubmitButton.textContent = "Купить — 1200 ₽";
+        promoMessage.textContent = "Если у вас есть промокод, введите его здесь.";
         form.hidden = false;
         successMessage.hidden = true;
         modal.style.display = "flex";
