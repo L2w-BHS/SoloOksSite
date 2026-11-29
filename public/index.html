@@ -74,58 +74,41 @@
 <!-- ============================================================
      КНИГИ
      ============================================================ -->
-<section class="home-section books-section" id="books">
-    <div class="home-shell">
-        <div class="section-heading">
-            <span class="eyebrow">ИСТОРИИ, КОТОРЫЕ СТАНОВЯТСЯ КНИГАМИ</span>
-            <h2>Книги</h2>
-            <p>Каждая дорога оставляет историю. Некоторые из них хочется сохранить на страницах.</p>
+<div class="books-grid">
+
+    <!-- КАРТОЧКА 1: УРАЛ БЕЗ КАБЛУКОВ -->
+    <article class="book-card">
+        <div class="book-card-cover">
+            <img src="./images/book.jpg" alt="Урал БЕЗ каблуков. Афера века">
         </div>
-
-        <div class="books-grid">
-            <article class="book-tile book-tile-active">
-                <a class="book-cover-link" href="/book-ural.html" aria-label="Подробнее о книге Урал БЕЗ каблуков. Афера века">
-                    <div class="book-cover-frame">
-                        <img alt="Обложка книги Урал БЕЗ каблуков. Афера века" src="./images/book.jpg">
-                    </div>
-                </a>
-                <div class="book-tile-meta">
-                    <span class="book-status">В продаже</span>
-                    <span class="book-arrow">↗</span>
-                </div>
-                <h3>Урал БЕЗ каблуков.<br>Афера века</h3>
-                <a class="button book-buy-button" href="/book-ural.html">Купить</a>
-            </article>
-
-            <article class="book-card book-card--new">
-                <a class="book-card-cover" href="./book-step-queen.html">
-                    <img src="./images/step-queen.jpg" alt="Обложка книги «Шаг королевы»" loading="lazy">
-                    <span class="book-card-badge">Предзаказ</span>
-                </a>
-                <div class="book-card-body">
-                    <span class="eyebrow">КНИГА ОКСАНЫ СОЛО</span>
-                    <h3><a href="./book-step-queen.html">Шаг королевы</a></h3>
-                    <p>Книга о том, как ходьба и походы возвращают молодость, красоту и здоровье. От женщины и для женщин.</p>
-                    <p class="book-card-price"><strong>1000 ₽</strong></p>
-                    <a class="btn-primary" href="./book-step-queen.html">Заказать <span>↗</span></a>
-                </div>
-            </article>
-
-            <article class="book-tile book-coming">
-                <div class="coming-cover coming-cover-alt">
-                    <span>03</span>
-                    <strong>Скоро...</strong>
-                    <i>следующая глава</i>
-                </div>
-                <div class="book-tile-meta">
-                    <span class="book-status status-soon">В разработке</span>
-                </div>
-                <h3>Новая книга</h3>
-                <span class="book-more">Название появится позже</span>
-            </article>
+        <div class="book-card-content">
+            <span class="book-badge badge-available">В продаже</span>
+            <h3 class="book-title">Урал БЕЗ каблуков.<br>Афера века</h3>
+            <p class="book-description">История о путешествии длиной 2300 км, которое я прошла одна. По Уралу — от Орска до перевала Дятлова.</p>
+            <div class="book-price">1520 ₽</div>
         </div>
-    </div>
-</section>
+        <div class="book-card-footer">
+            <a href="./book-ural.html" class="btn-primary book-btn">Купить <span>↗</span></a>
+        </div>
+    </article>
+
+    <!-- КАРТОЧКА 2: ШАГ КОРОЛЕВЫ -->
+    <article class="book-card">
+        <div class="book-card-cover">
+            <img src="./images/step-queen.jpg" alt="Шаг королевы">
+        </div>
+        <div class="book-card-content">
+            <span class="book-badge badge-preorder">Предзаказ</span>
+            <h3 class="book-title">Шаг королевы</h3>
+            <p class="book-description">Книга о том, как ходьба и походы возвращают молодость, красоту и здоровье. От женщины и для женщин.</p>
+            <div class="book-price">1000 ₽</div>
+        </div>
+        <div class="book-card-footer">
+            <a href="./book-step-queen.html" class="btn-primary book-btn">Заказать <span>↗</span></a>
+        </div>
+    </article>
+
+</div>
 
 <!-- ============================================================
      НОВОСТИ

@@ -3367,3 +3367,121 @@ body.news-admin-page {
     color: #a51d3d;
     line-height: 1.55;
 }
+
+/* ============================================================
+   СЕТКА И ВЫРАВНИВАНИЕ КАРТОЧЕК КНИГ
+   ============================================================ */
+
+.books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 32px;
+    align-items: stretch; /* Растягивает карточки на одну высоту */
+}
+
+/* Карточка */
+.book-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%; /* Важно для выравнивания */
+}
+
+.book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+/* Обложка */
+.book-card-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5; /* Единый размер картинок */
+    background: #f7f7f7;
+    overflow: hidden;
+}
+
+.book-card-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Контентная часть (растягивается) */
+.book-card-content {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 20px 0 20px;
+    flex-grow: 1; /* Заставляет контент занимать всё свободное место, прижимая кнопку вниз */
+}
+
+/* Бейджи (В продаже / Предзаказ) */
+.book-badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.badge-available {
+    background: #e6f4ea;
+    color: #1e8e3e;
+}
+
+.badge-preorder {
+    background: #fce8f3;
+    color: #d94e8e;
+}
+
+/* Заголовок */
+.book-title {
+    font-size: 1.25rem;
+    line-height: 1.3;
+    margin: 0 0 12px 0;
+    color: #222;
+}
+
+/* Описание */
+.book-description {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #666;
+    margin: 0 0 16px 0;
+}
+
+/* Цена */
+.book-price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #222;
+    margin-top: auto; /* Прижимает цену к низу контентного блока */
+    margin-bottom: 16px;
+}
+
+/* Подвал с кнопкой */
+.book-card-footer {
+    padding: 0 20px 20px 20px;
+}
+
+/* Кнопка */
+.book-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 12px 20px;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+    /* Убедитесь, что у вас настроен цвет кнопки, например: */
+    /* background: #e85b9e; color: white; */
+}
