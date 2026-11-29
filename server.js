@@ -43,7 +43,7 @@ const POSTCARD_AMOUNT = 175 ;
 const EBOOK_AMOUNT = 700 
 const AUDIO_AMOUNT = 700;
 const DIGITAL_BOOK_AMOUNT = 700;
-const STEP_QUEEN_AMOUNT = 1000;
+const STEP_QUEEN_AMOUNT = 1200;
 const PAYMENT_TIME_MS = 15 * 60 * 1000;
 
 // Версии документов. Меняй при публикации новой редакции.
