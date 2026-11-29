@@ -315,8 +315,12 @@ CREATE TABLE IF NOT EXISTS promo_codes (
  original_amount INTEGER NOT NULL, sale_amount INTEGER NOT NULL, discount_amount INTEGER NOT NULL,
  max_uses INTEGER NOT NULL DEFAULT 1, used_count INTEGER NOT NULL DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'active', reserved_order_id TEXT, reserved_until TEXT, used_order_id TEXT, created_at TEXT NOT NULL
-););
-
+);
+CREATE TABLE IF NOT EXISTS promo_redemptions (
+ order_id TEXT PRIMARY KEY, code TEXT NOT NULL, product_type TEXT NOT NULL, amount INTEGER NOT NULL,
+ expires_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'reserved', created_at TEXT NOT NULL
+);
+`);
 // Миграция лимита активаций для уже существующих промокодов.
 const promoColumns = new Set(db.prepare("PRAGMA table_info(promo_codes)").all().map(column => column.name));
 if (!promoColumns.has("max_uses")) {
