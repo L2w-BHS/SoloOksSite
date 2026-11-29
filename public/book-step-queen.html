@@ -153,6 +153,9 @@
 
             <label for="customer-social">Соц. сеть для связи</label>
             <textarea id="customer-social" name="social" placeholder="ВК, MAX или другой удобный способ связи" rows="2"></textarea>
+            <label for="promo-code">Промокод (необязательно)</label>
+            <input id="promo-code" name="promoCode" type="text" maxlength="40" autocomplete="off" placeholder="Введите промокод">
+            <p id="promo-message" class="order-required-note" aria-live="polite">Если у вас есть промокод, введите его здесь.</p>
 
             <div class="legal-consent-field">
                 <input id="book-offer-accepted" name="offerAccepted" required type="checkbox" value="yes">
@@ -349,10 +352,30 @@ document.addEventListener("DOMContentLoaded", function () {
     const details = document.getElementById("order-success-details");
     const countdown = document.getElementById("payment-countdown");
     const payButton = document.getElementById("pay-order-button");
+    const promoInput = document.getElementById("promo-code");
+    const promoMessage = document.getElementById("promo-message");
+    const orderSubmitButton = form?.querySelector('button[type="submit"]');
 
     if (!modal || !openButton || !closeButton || !form || !successMessage || !finishButton || !details || !countdown || !payButton) return;
 
     let countdownInterval = null;
+    let promoCheckTimer = null;
+    if (promoInput) promoInput.addEventListener("input", () => {
+        clearTimeout(promoCheckTimer);
+        promoMessage.textContent = "Проверяем промокод...";
+        orderSubmitButton.textContent = "Купить — 1200 ₽";
+        promoCheckTimer = setTimeout(async () => {
+            const code = promoInput.value.trim();
+            if (!code) { promoMessage.textContent = "Если у вас есть промокод, введите его здесь."; return; }
+            try {
+                const response = await fetch("/api/promo/validate?productType=step_queen&code=" + encodeURIComponent(code));
+                const result = await response.json();
+                if (!response.ok || !result.valid) throw new Error(result.error || "Промокод недействителен.");
+                promoMessage.textContent = "Скидка " + result.discount + " ₽. К оплате " + result.amount + " ₽.";
+                orderSubmitButton.textContent = "Купить — " + result.amount + " ₽";
+            } catch (error) { promoMessage.textContent = error.message; }
+        }, 350);
+    });
 
     function openModal() {
         form.reset();
