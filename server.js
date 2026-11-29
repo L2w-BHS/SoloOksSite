@@ -350,7 +350,7 @@ function requireAdmin(req, res, next) {
     next();
 }
 const PROMO_PRODUCT_PRICES = { book: BOOK_AMOUNT, step_queen: STEP_QUEEN_AMOUNT };
-function normalizePromoCode(value) { return String(value || "").trim().toUpperCase().replace(/\\s+/g, ""); }
+function normalizePromoCode(value) { return String(value || "").trim().toUpperCase().replace(/\s+/g, ""); }
 function getPromoForCheckout(code, productType) {
     const normalized = normalizePromoCode(code);
     if (!normalized) return null;
@@ -1232,13 +1232,9 @@ app.post("/api/postcard/create-payment", async (req, res) => {
     }
 
     const now = new Date();
-    const orderId=crypto.randomUUID();
-    const expiresAt=new Date(now.getTime()+PAYMENT_TIME_MS).toISOString();
-    let promo=null;
-    try{promo=reservePromoCode(req.body?.promoCode,"step_queen",orderId,expiresAt);}
-    catch(error){return res.status(400).json({message:error.message});}
+
     const order = {
-        orderId: orderId,
+        orderId: crypto.randomUUID(),
         phone: cleanPhone,
         postalAddress: cleanAddress,
         postcardNumber: Number(postcardNumber),
@@ -1392,9 +1388,14 @@ app.post("/api/step-queen/create-order", async (req, res) => {
     }
 
     const now = new Date();
+    const orderId=crypto.randomUUID();
+    const expiresAt=new Date(now.getTime()+PAYMENT_TIME_MS).toISOString();
+    let promo=null;
+    try{promo=reservePromoCode(req.body?.promoCode,"step_queen",orderId,expiresAt);}
+    catch(error){return res.status(400).json({message:error.message});}
 
     const order = {
-        orderId: crypto.randomUUID(),
+        orderId: orderId,
         fullName: fullName.trim(),
         phone: phone.trim(),
         city: city.trim(),
@@ -1481,6 +1482,7 @@ app.post("/api/step-queen/create-order", async (req, res) => {
             SET status = 'payment_error'
             WHERE order_id = ? AND status = 'pending'
         `).run(order.orderId);
+        releasePromoReservation(order.orderId,"payment_error");
         releasePromoReservation(order.orderId,"payment_error");
 
         return res.status(502).json({
