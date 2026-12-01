@@ -61,7 +61,7 @@
             </div>
 
             <div class="book-detail-price">
-                <strong><del>1900 ₽</del> 1200 ₽</strong>
+                <strong>1900 ₽</strong>
             </div>
 
             <div class="hero-actions">
@@ -114,7 +114,7 @@
         <div class="price-options">
             <div class="price-option">
                 <h3>Цена за 1 экземпляр</h3>
-                <p class="price"><del>1900₽</del> 1200 ₽</p>
+                <p class="price">1900₽</p>
             </div>
             <div class="price-option">
                 <h3>Уже купили электронную версию?</h3>
@@ -154,7 +154,7 @@
                 <div class="digital-info">
                     <span class="digital-format">Электронная книга · PDF</span>
                     <h3>Электронная версия</h3>
-                    <p class="digital-price"><del>1000₽</del> 700 ₽</p>
+                    <p class="digital-price">1000₽</p>
 
                     <div class="digital-description">
                         <p>Электронная версия книги «Урал БЕЗ каблуков. Афера века»</p>
@@ -194,7 +194,7 @@
                 <div class="digital-info">
                     <span class="digital-format">Аудиоверсия</span>
                     <h3>Аудиокнига - В Разработке</h3>
-                    <p class="digital-price"><del>1000₽</del> 700 ₽</p>
+                    <p class="digital-price">1000₽</p>
                     <p class="digital-audio-description">Аудиоверсия книги «Урал БЕЗ каблуков. Афера века». Оформите заказ, и после оплаты информация о получении аудиокниги придёт на вашу электронную почту.</p>
 
                     <form class="digital-form" data-product="audio" novalidate>
@@ -392,7 +392,7 @@
             <input type="hidden" name="consentVersion" value="2026-10-28">
 
             <p class="order-required-note">* — обязательные поля</p>
-            <button class="button order-submit" type="submit">Купить — 1200 ₽</button>
+            <button class="button order-submit" type="submit">Купить — 1900 ₽</button>
         </form>
 
         <div class="order-success" id="order-success" role="status" hidden>
@@ -653,7 +653,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (promoInput) promoInput.addEventListener("input", () => {
         clearTimeout(promoCheckTimer);
         promoMessage.textContent = "Проверяем промокод...";
-        orderSubmitButton.textContent = "Купить — 1200 ₽";
+        orderSubmitButton.textContent = "Купить — 1900 ₽";
         promoCheckTimer = setTimeout(async () => {
             const code = promoInput.value.trim();
             if (!code) { promoMessage.textContent = "Если у вас есть промокод, введите его здесь."; return; }
@@ -669,7 +669,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function openModal() {
         form.reset();
-        orderSubmitButton.textContent = "Купить — 1200 ₽";
+        orderSubmitButton.textContent = "Купить — 1900 ₽";
         promoMessage.textContent = "Если у вас есть промокод, введите его здесь.";
         form.hidden = false;
         successMessage.hidden = true;
@@ -779,7 +779,7 @@ document.addEventListener("DOMContentLoaded", function () {
             alert(error.message || "Не удалось связаться с сервером.");
         } finally {
             submitButton.disabled = false;
-            submitButton.textContent = "Купить — 1200 ₽";
+            submitButton.textContent = "Купить — 1900 ₽";
         }
     });
 });
