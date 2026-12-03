@@ -94,12 +94,12 @@ body.news-admin-page button:focus-visible {
             <form id="promo-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
                 <label>Книга<select id="promo-product" required><option value="book">Урал БЕЗ каблуков — 1900 ₽</option><option value="step_queen">Шаг королевы — 1200 ₽</option></select></label>
                 <label>Способ создания<select id="promo-code-mode"><option value="auto">Автоматически</option><option value="manual">Ввести свой код</option></select></label>
-                <label id="promo-manual-code-wrap" hidden>Свой промокод<input id="promo-manual-code" type="text" maxlength="32" placeholder="Например, NEWYEAR2027" autocomplete="off"></label>
+                <label id="promo-manual-code-wrap" hidden>Свой промокод<input id="promo-manual-code" type="text" maxlength="32" placeholder="Например, НОВЫЙГОД2027" autocomplete="off"></label>
                 <label>Цена по промокоду, ₽<input id="promo-sale-amount" type="number" min="1" max="1899" step="1" placeholder="Например, 900" required></label>
                 <label>Количество активаций<input id="promo-max-uses" type="number" min="1" max="100000" step="1" value="1" required><small>Сколько успешных оплат смогут использовать этот код.</small></label>
                 <button class="news-button" type="submit">Создать промокод</button>
             </form>
-            <p class="image-status">Для ручного кода используй латинские буквы, цифры, дефис или подчёркивание. Пример: NEWYEAR2027. Если покупатель не завершит оплату за 15 минут, зарезервированная активация освободится.</p>
+            <p class="image-status">Для ручного кода используй русские или латинские буквы, цифры, дефис или подчёркивание. Примеры: НОВЫЙГОД2027, NEWYEAR2027. Если покупатель не завершит оплату за 15 минут, зарезервированная активация освободится.</p>
             <p id="promo-form-message" class="form-message" aria-live="polite"></p>
             <div id="promo-created" hidden style="margin:12px 0;padding:14px;background:#fff0f6;border-radius:12px"><strong>Новый промокод:</strong> <code id="promo-created-code"></code> <button id="promo-copy" class="news-button news-button-light" type="button">Копировать</button><span id="promo-created-details"></span></div>
             <div class="list-heading" style="margin-top:24px"><h2>Созданные промокоды</h2><button id="promo-refresh" class="text-button" type="button">Обновить ↻</button></div>
