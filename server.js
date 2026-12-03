@@ -448,7 +448,7 @@ app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
  let code;
  if(mode==="manual"){
   code=normalizePromoCode(req.body?.code);
-  if(!/^[A-Z0-9_-]{3,32}$/.test(code))return res.status(400).json({error:"Ручной промокод должен содержать от 3 до 32 символов: латинские буквы, цифры, дефис или подчёркивание."});
+  if(!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code))return res.status(400).json({error:"Ручной промокод должен содержать от 3 до 32 символов: латинские или русские буквы, цифры, дефис или подчёркивание."});
   if(db.prepare("SELECT 1 FROM promo_codes WHERE code=?").get(code))return res.status(409).json({error:"Такой промокод уже существует. Придумайте другой."});
  }else{
   for(let attempt=0;attempt<10;attempt++){
