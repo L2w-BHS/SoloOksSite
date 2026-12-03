@@ -92,10 +92,10 @@ body.news-admin-page button:focus-visible {
         <section class="admin-panel" style="margin:24px 0;padding:24px">
             <div class="editor-section-heading"><span>04</span><div><h2>Промокоды</h2><p>Создавайте скидочные коды с заданным количеством активаций.</p></div></div>
             <form id="promo-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end">
-                <label>Книга<select id="promo-product" required><option value="book">Урал БЕЗ каблуков — 1200 ₽</option><option value="step_queen">Шаг королевы — 1200 ₽</option></select></label>
+                <label>Книга<select id="promo-product" required><option value="book">Урал БЕЗ каблуков — 1900 ₽</option><option value="step_queen">Шаг королевы — 1200 ₽</option></select></label>
                 <label>Способ создания<select id="promo-code-mode"><option value="auto">Автоматически</option><option value="manual">Ввести свой код</option></select></label>
                 <label id="promo-manual-code-wrap" hidden>Свой промокод<input id="promo-manual-code" type="text" maxlength="32" placeholder="Например, NEWYEAR2027" autocomplete="off"></label>
-                <label>Цена по промокоду, ₽<input id="promo-sale-amount" type="number" min="1" max="1199" step="1" placeholder="Например, 900" required></label>
+                <label>Цена по промокоду, ₽<input id="promo-sale-amount" type="number" min="1" max="1899" step="1" placeholder="Например, 900" required></label>
                 <label>Количество активаций<input id="promo-max-uses" type="number" min="1" max="100000" step="1" value="1" required><small>Сколько успешных оплат смогут использовать этот код.</small></label>
                 <button class="news-button" type="submit">Создать промокод</button>
             </form>
@@ -295,6 +295,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const promoManualCode = document.getElementById("promo-manual-code");
     const promoSaleAmount = document.getElementById("promo-sale-amount");
     const promoMaxUses = document.getElementById("promo-max-uses");
+
+    function updatePromoSaleLimit() {
+        const originalPrice = promoProduct.value === "book" ? 1900 : 1200;
+        promoSaleAmount.max = String(originalPrice - 1);
+        promoSaleAmount.placeholder = "От 1 до " + (originalPrice - 1);
+        if (Number(promoSaleAmount.value) >= originalPrice) {
+            promoSaleAmount.value = "";
+        }
+    }
+
+    promoProduct.addEventListener("change", updatePromoSaleLimit);
+    updatePromoSaleLimit();
     const promoFormMessage = document.getElementById("promo-form-message");
     const promoList = document.getElementById("admin-promo-list");
     const promoCreated = document.getElementById("promo-created");
