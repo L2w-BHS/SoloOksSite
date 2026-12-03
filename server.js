@@ -311,7 +311,7 @@ db.exec(`
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS promo_codes (
- id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE, product_type TEXT NOT NULL,
+ id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL, product_type TEXT NOT NULL,
  original_amount INTEGER NOT NULL, sale_amount INTEGER NOT NULL, discount_amount INTEGER NOT NULL,
  max_uses INTEGER NOT NULL DEFAULT 1, used_count INTEGER NOT NULL DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'active', reserved_order_id TEXT, reserved_until TEXT, used_order_id TEXT, created_at TEXT NOT NULL
@@ -328,8 +328,40 @@ if (!promoColumns.has("max_uses")) {
 }
 if (!promoColumns.has("used_count")) {
     db.exec("ALTER TABLE promo_codes ADD COLUMN used_count INTEGER NOT NULL DEFAULT 0");
-    db.exec("UPDATE promo_codes SET used_count = (SELECT COUNT(*) FROM promo_redemptions WHERE promo_redemptions.code = promo_codes.code AND promo_redemptions.status = 'used')");
+    db.exec("UPDATE promo_codes SET used_count = (SELECT COUNT(*) FROM promo_redemptions WHERE promo_redemptions.code = promo_codes.code AND promo_redemptions.product_type = promo_codes.product_type AND promo_redemptions.status = 'used')");
 }
+// Если база была создана со старым глобальным UNIQUE(code), перестраиваем
+// таблицу без потери промокодов, истории и идентификаторов.
+const hasGlobalPromoCodeUnique = db.prepare("PRAGMA index_list(promo_codes)").all().some(index => {
+    if (!index.unique) return false;
+    const columns = db.prepare(`PRAGMA index_info("${index.name.replace(/"/g, '""')}")`).all();
+    return columns.length === 1 && columns[0].name === "code";
+});
+if (hasGlobalPromoCodeUnique) {
+    db.transaction(() => {
+        db.exec("ALTER TABLE promo_codes RENAME TO promo_codes_old_unique");
+        db.exec(`
+            CREATE TABLE promo_codes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                code TEXT NOT NULL,
+                product_type TEXT NOT NULL,
+                original_amount INTEGER NOT NULL,
+                sale_amount INTEGER NOT NULL,
+                discount_amount INTEGER NOT NULL,
+                max_uses INTEGER NOT NULL DEFAULT 1,
+                used_count INTEGER NOT NULL DEFAULT 0,
+                status TEXT NOT NULL DEFAULT 'active',
+                reserved_order_id TEXT,
+                reserved_until TEXT,
+                used_order_id TEXT,
+                created_at TEXT NOT NULL
+            )
+        `);
+        db.exec("INSERT INTO promo_codes SELECT * FROM promo_codes_old_unique");
+        db.exec("DROP TABLE promo_codes_old_unique");
+    })();
+}
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_promo_codes_code_product_type ON promo_codes(code, product_type)");
 // Старые бронирования остаются в promo_redemptions, а код снова становится доступен.
 db.exec("UPDATE promo_codes SET status = CASE WHEN used_count >= max_uses THEN 'used' ELSE 'active' END, reserved_order_id = NULL, reserved_until = NULL WHERE status = 'reserved'");
 
@@ -366,7 +398,7 @@ function normalizePromoCode(value) { return String(value || "").trim().toUpperCa
 function getPromoForCheckout(code, productType) {
     const normalized = normalizePromoCode(code);
     if (!normalized) return null;
-    const promo = db.prepare("SELECT * FROM promo_codes WHERE code=?").get(normalized);
+    const promo = db.prepare("SELECT * FROM promo_codes WHERE code=? AND product_type=?").get(normalized, productType);
     if (!promo || promo.status !== "active") {
         throw new Error("Промокод не найден, отключён или больше недоступен.");
     }
@@ -376,7 +408,7 @@ function getPromoForCheckout(code, productType) {
     if (promo.original_amount !== PROMO_PRODUCT_PRICES[productType]) {
         throw new Error("Промокод больше не соответствует актуальной цене книги.");
     }
-    const usage = db.prepare("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ? AND status IN ('reserved', 'used')").get(normalized);
+    const usage = db.prepare("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ? AND product_type = ? AND status IN ('reserved', 'used')").get(normalized, productType);
     if (usage.total >= promo.max_uses) {
         throw new Error("Лимит активаций этого промокода исчерпан.");
     }
@@ -397,10 +429,10 @@ function releasePromoReservation(orderId, status = "released") {
 }
 
 function markPromoUsed(orderId) {
-    const redemption = db.prepare("SELECT code FROM promo_redemptions WHERE order_id = ? AND status = 'reserved'").get(orderId);
+    const redemption = db.prepare("SELECT code, product_type FROM promo_redemptions WHERE order_id = ? AND status = 'reserved'").get(orderId);
     if (!redemption) return true;
     return db.transaction(() => {
-        const promoUpdate = db.prepare("UPDATE promo_codes SET used_count = used_count + 1, status = CASE WHEN status = 'active' AND used_count + 1 >= max_uses THEN 'used' ELSE status END WHERE code = ?").run(redemption.code);
+        const promoUpdate = db.prepare("UPDATE promo_codes SET used_count = used_count + 1, status = CASE WHEN status = 'active' AND used_count + 1 >= max_uses THEN 'used' ELSE status END WHERE code = ? AND product_type = ?").run(redemption.code, redemption.product_type);
         if (promoUpdate.changes !== 1) return false;
         const redemptionUpdate = db.prepare("UPDATE promo_redemptions SET status = 'used' WHERE order_id = ? AND status = 'reserved'").run(orderId);
         return redemptionUpdate.changes === 1;
@@ -432,7 +464,7 @@ app.post("/api/admin/logout", (req, res) => {
 });
 app.get("/api/admin/check", requireAdmin, (req, res) => res.json({ ok: true }));
 app.get("/api/admin/promo-codes", requireAdmin, (req, res) => {
-    const items = db.prepare("SELECT promo_codes.*, (SELECT COUNT(*) FROM promo_redemptions WHERE promo_redemptions.code = promo_codes.code AND promo_redemptions.status = 'reserved') AS reserved_count FROM promo_codes ORDER BY id DESC").all();
+    const items = db.prepare("SELECT promo_codes.*, (SELECT COUNT(*) FROM promo_redemptions WHERE promo_redemptions.code = promo_codes.code AND promo_redemptions.product_type = promo_codes.product_type AND promo_redemptions.status = 'reserved') AS reserved_count FROM promo_codes ORDER BY id DESC").all();
     res.json(items);
 });
 app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
@@ -449,11 +481,11 @@ app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
  if(mode==="manual"){
   code=normalizePromoCode(req.body?.code);
   if(!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code))return res.status(400).json({error:"Ручной промокод должен содержать от 3 до 32 символов: латинские или русские буквы, цифры, дефис или подчёркивание."});
-  if(db.prepare("SELECT 1 FROM promo_codes WHERE code=?").get(code))return res.status(409).json({error:"Такой промокод уже существует. Придумайте другой."});
+  if(db.prepare("SELECT 1 FROM promo_codes WHERE code=? AND product_type=?").get(code,productType))return res.status(409).json({error:"Такой промокод уже создан для этой книги. Для другой книги этот же код использовать можно."});
  }else{
   for(let attempt=0;attempt<10;attempt++){
    const candidate="SOLO-"+crypto.randomBytes(4).toString("hex").toUpperCase();
-   if(!db.prepare("SELECT 1 FROM promo_codes WHERE code=?").get(candidate)){code=candidate;break;}
+   if(!db.prepare("SELECT 1 FROM promo_codes WHERE code=? AND product_type=?").get(candidate,productType)){code=candidate;break;}
   }
   if(!code)return res.status(500).json({error:"Не удалось сгенерировать уникальный промокод. Попробуйте ещё раз."});
  }
@@ -461,7 +493,7 @@ app.post("/api/admin/promo-codes", requireAdmin, (req,res)=>{
   db.prepare("INSERT INTO promo_codes(code,product_type,original_amount,sale_amount,discount_amount,max_uses,used_count,status,created_at) VALUES(?,?,?,?,?,?,0,'active',?)")
    .run(code,productType,originalAmount,saleAmount,originalAmount-saleAmount,maxUses,new Date().toISOString());
  }catch(error){
-  if(error.code==="SQLITE_CONSTRAINT_UNIQUE")return res.status(409).json({error:"Такой промокод уже существует. Придумайте другой."});
+  if(error.code==="SQLITE_CONSTRAINT_UNIQUE")return res.status(409).json({error:"Такой промокод уже создан для этой книги. Для другой книги этот же код использовать можно."});
   throw error;
  }
  res.status(201).json({code,productType,originalAmount,saleAmount,discountAmount:originalAmount-saleAmount,maxUses});
