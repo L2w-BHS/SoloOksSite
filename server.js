@@ -357,7 +357,17 @@ if (hasGlobalPromoCodeUnique) {
                 created_at TEXT NOT NULL
             )
         `);
-        db.exec("INSERT INTO promo_codes SELECT * FROM promo_codes_old_unique");
+        db.exec(`
+            INSERT INTO promo_codes (
+                id, code, product_type, original_amount, sale_amount, discount_amount,
+                max_uses, used_count, status, reserved_order_id, reserved_until, used_order_id, created_at
+            )
+            SELECT
+                id, code, product_type, original_amount, sale_amount, discount_amount,
+                COALESCE(max_uses, 1), COALESCE(used_count, 0), status,
+                reserved_order_id, reserved_until, used_order_id, created_at
+            FROM promo_codes_old_unique
+        `);
         db.exec("DROP TABLE promo_codes_old_unique");
     })();
 }
