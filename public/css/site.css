@@ -3517,3 +3517,42 @@ body.news-admin-page {
     color: #888;
     cursor: not-allowed;
 }
+
+
+/* Логотипы новых партнёров */
+.partner-logo-wrap {
+    width: min(100% - 28px, 250px);
+    height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.partner-logo {
+    display: block;
+    max-width: 100%;
+    max-height: 88px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+.partner-name {
+    margin: 0 12px 14px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+}
+.partner-wordmark { flex-direction: column; gap: 5px; }
+.trekkingmania-wordmark > span {
+    color: #334d45;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 900;
+    letter-spacing: .02em;
+}
+.trekkingmania-wordmark .wordmark-accent { color: #d94e8e; }
+.trekkingmania-wordmark small {
+    color: #65756c;
+    font-size: 8px;
+    letter-spacing: .13em;
+}
+.argument-wordmark svg { width: 100%; max-height: 90px; }
